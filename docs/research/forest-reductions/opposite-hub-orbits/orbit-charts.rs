@@ -392,18 +392,42 @@ fn main() {
     let reverse_order_extra = &(&t * &v) - &(&two_d * &lower_imbalance);
     let same_order_squares = &same_order_square
         + &(&second_offset * &reverse_order_extra.square());
-    for (label, x, y, e, f, square) in [
+    let a = &lower_imbalance;
+    let common = &(&a.square().times(3) + &(&u * a).times(3))
+        + &(&(&two_b + &two_d) * a);
+    let p_same = &(&common + &u.square()) + &(&two_b * &u);
+    let q_opposite = a * &(a + &two_b);
+    let q_same = &(&(&a.square() + &(&u * a).times(3)) + &u.square())
+        + &(&(&two_b * &higher_imbalance) + &(&u * &v));
+    let t_offset = &t * &offset;
+    let t_gap = &t * &v;
+    let opposite_offsets_form = &(&t * &second_offset) - &(&u * &(&u + &two_d));
+    let same_hub_opposite_order = &(&second_offset
+        * &(&(&t_offset - &common).square() + &(&t_gap - &q_opposite).square()))
+        + &(&offset * &opposite_offsets_form.square());
+    let same_hub_same_order = &second_offset
+        * &(&(&t_offset - &p_same).square() + &(&t_gap - &q_same).square());
+    for (label, x, y, opposite_hub_square, same_hub_square) in [
         ("e >= f, x <= y", &lower_imbalance, &higher_imbalance,
-            &higher_increment, &lower_increment, &opposite_order_squares),
+            &opposite_order_squares, &same_hub_opposite_order),
         ("e >= f, x >= y", &higher_imbalance, &lower_imbalance,
-            &higher_increment, &lower_increment, &same_order_squares),
+            &same_order_squares, &same_hub_same_order),
     ] {
-        let a = &b + x;
-        let c = &d + y;
-        let weights = [&(&a + e) + &offset, b.clone(), &c + &second_offset,
-            &d + &second_offset, &b + &offset, &a + &offset, d.clone(),
-            &(&c + f) + &second_offset, t.clone()];
-        println!("{label}");
-        orbit(&coordinates(&basis, &weights), square);
+        let first_heavy = &(&b + x) + &offset;
+        let second_heavy = &(&d + y) + &second_offset;
+        let opposite_hub_weights = [
+            &first_heavy + &higher_increment, b.clone(), second_heavy.clone(),
+            &d + &second_offset, &b + &offset, first_heavy.clone(), d.clone(),
+            &second_heavy + &lower_increment, t.clone(),
+        ];
+        let same_hub_weights = [
+            &first_heavy + &higher_increment, b.clone(),
+            &second_heavy + &lower_increment, d.clone(), &b + &offset,
+            first_heavy, &d + &second_offset, second_heavy, t.clone(),
+        ];
+        println!("opposite hubs, {label}");
+        orbit(&coordinates(&basis, &opposite_hub_weights), opposite_hub_square);
+        println!("same hub, {label}");
+        orbit(&coordinates(&basis, &same_hub_weights), same_hub_square);
     }
 }

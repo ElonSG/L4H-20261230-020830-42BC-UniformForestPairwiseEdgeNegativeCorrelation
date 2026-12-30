@@ -1,8 +1,23 @@
-# Opposite-hub increments in four-terminal forest pieces
+# Unequal spoke weights in four-terminal forest pieces
 
-Label the marked pairs $01$ and $23$. Give the two private hubs the spoke weights
-$(b+s+x+e,b,d+r+y,d+r)$ and $(b+s,b+s+x,d,d+r+y+f)$,
-respectively, and join them with weight $t$.
+Label the marked pairs $01$ and $23$. The two private hubs have one of the
+following pairs of spoke vectors, in terminal order.
+
+When the two larger heavy activities are at opposite hubs, use
+
+$$
+(b+s+x+e,b,d+r+y,d+r),\qquad
+(b+s,b+s+x,d,d+r+y+f).
+$$
+
+When they are at the same hub, use
+
+$$
+(b+s+x+e,b,d+r+y+f,d),\qquad
+(b+s,b+s+x,d+r,d+r+y).
+$$
+
+The link between the hubs has weight $t$.
 All nine parameters are nonnegative. The light activities differ by
 $s$ on the first marked pair and by $r$ on the second.
 On either pair, the larger light activity and the larger heavy activity
@@ -21,23 +36,10 @@ The universal two-edge conjecture remains open.
 
 ## Equal light spokes and independent heavy spokes
 
-The specialization $s=r=0$ gives equal light spokes on both marked pairs.
-The two heavy activities on each marked pair can also vary independently
-when the light activities on that pair are equal across the hubs and the
-heavy activities occur at opposite terminals. The common light values are
-$b$ and $d$. Write the lower heavy values as $b+x$ and $d+y$ and write
-the two differences as $e,f$. Orient each pair and label the hubs so
-the first pair's larger heavy activity is at the first hub.
-
-If the second pair's larger heavy activity is at the second hub, this is
-the piece proved here. If both larger heavy activities are at the first
-hub, it is the earlier same-hub increment piece. The eight-copy orbit
-of a same-hub piece groups into pairs with both marked pairs reversed.
-Its cross-pair matrix has equal row and column totals. These orbits
-can be included with the opposite-hub orbits because the total cross
-matrix stays balanced and Titov's composition proof only uses the
-local tests at the total midpoint in this case.
-[Same-hub increment proof](../mirrored-midpoint/PairedAsymmetricPieces.md)
+The specialization $s=r=0$ recovers the earlier equal-light families.
+In the same-hub case, the earlier result also allows assemblies whose
+total cross-pair matrix has equal row and column totals without requiring
+an eight-copy orbit for each piece. [Same-hub increment proof](../mirrored-midpoint/PairedAsymmetricPieces.md)
 
 ## Forest weights and terminal partitions
 
@@ -118,10 +120,11 @@ test. This yields a nonpositive covariance for the two marks.
 
 ## Exact coefficient replay
 
-We may assume $e\ge f$. Exchange the marked pairs, reverse both pairs
-and exchange the hubs to send the parameters $(b,d,x,y,e,f,s,r,t)$
-to $(d,b,y,x,f,e,r,s,t)$. The set of eight relabeled copies is
-unchanged up to relabeling. Write $e=f+v$, and put $a=\min(x,y)$,
+We may assume $e\ge f$. Exchange the marked pairs. In the opposite-hub
+case, also reverse both pairs and exchange the hubs. In either layout,
+this sends the parameters $(b,d,x,y,e,f,s,r,t)$ to
+$(d,b,y,x,f,e,r,s,t)$ and preserves the full orbit up to relabeling.
+Write $e=f+v$, and put $a=\min(x,y)$,
 $u=|x-y|$ and $A=a+u$. Use the two substitutions $(x,y)=(a,A)$
 and $(x,y)=(A,a)$.
 
@@ -131,6 +134,18 @@ U &= t(v+s)-u(v+s+A+2b),&
 V &= tr-u(A+2d+r),\\
 W &= tv-a(u+2d),&
 T &= tv-2da.
+\end{aligned}
+$$
+
+The same-hub layout uses the following additional forms.
+
+$$
+\begin{aligned}
+P &= 3a^2+3ua+2(b+d)a,\\
+P' &= P+u^2+2bu,\\
+Q &= a(a+2b),\\
+Q' &= a^2+3ua+u^2+2bA+uv,\\
+Z &= tr-u(u+2d).
 \end{aligned}
 $$
 
@@ -149,10 +164,12 @@ The replay checks exact reconstruction of all three polynomials.
 It also checks every coefficient of $D$, $m$ and the common variance
 numerator $X+Y$ in both cases.
 
-| Imbalance order when $e\ge f$ | $S$ | Terms for $B$ | Terms for $F$ | Terms for $J$ |
-| --- | --- | ---: | ---: | ---: |
-| $x\le y$ | $eV^2+rW^2$ | 1,389 | 139,521 | 19,845 |
-| $x\ge y$ | $fU^2+rT^2$ | 1,341 | 133,371 | 19,204 |
+| Larger heavy activities | Order when $e\ge f$ | $S$ | Terms for $B$ | Terms for $F$ | Terms for $J$ |
+| --- | --- | --- | ---: | ---: | ---: |
+| Opposite hubs | $x\le y$ | $eV^2+rW^2$ | 1,389 | 139,521 | 19,845 |
+| Opposite hubs | $x\ge y$ | $fU^2+rT^2$ | 1,341 | 133,371 | 19,204 |
+| Same hub | $x\le y$ | $r((ts-P)^2+(tv-Q)^2)+sZ^2$ | 1,417 | 139,642 | 20,043 |
+| Same hub | $x\ge y$ | $r((ts-P')^2+(tv-Q')^2)$ | 1,367 | 133,358 | 19,399 |
 
 For example, $b=d=s=x=e=t=1$, $r=f=2$, and $y=3$ give hub activity
 vectors $(4,1,6,3)$ and $(2,3,1,8)$. The two light activities on the
