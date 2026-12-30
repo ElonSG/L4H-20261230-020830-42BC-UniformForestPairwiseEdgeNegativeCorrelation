@@ -1,0 +1,106 @@
+{
+  "clauses": [
+    {
+      "excerpt": "finite graph",
+      "id": "finite",
+      "lean_fragment": "[Fintype V] (G : SimpleGraph V)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "e,f \\in E(G)",
+      "id": "edges",
+      "lean_fragment": "e ∈ G.edgeSet → f ∈ G.edgeSet → e ≠ f",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "edge set of a forest",
+      "id": "forest",
+      "lean_fragment": "T ⊆ G.edgeSet ∧ (SimpleGraph.fromEdgeSet T).IsAcyclic",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "uniformly at random",
+      "id": "uniform",
+      "lean_fragment": "S ⊆ T}.ncard",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "e \\in F \\mid f \\in F",
+      "id": "condition",
+      "lean_fragment": "gardenCount G {e, f} * gardenCount G ∅",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\le {\\mathbb P}(e \\in F)",
+      "id": "bound",
+      "lean_fragment": "≤ gardenCount G {e} * gardenCount G {f}",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-e314caa4ac33fc5d8770d7daae2eb40d79f63441",
+  "reading": {
+    "en": {
+      "contribution": "Purbhoo treats adjacent edges. Bolívar Centeno reports a factor of 1.011243021 for arbitrary pairs in a December 2026 preprint. The question asks for one.",
+      "credit": "The Garden credits Robin Pemantle, who records Peter Winkler’s question on negative dependence. Jeff Kahn states the distinct pair conjecture explicitly. Gupta credits Kahn and Winkler. The count uses the definition by @ishaanzee. Kevin Purbhoo treats incident edges.",
+      "motivation": "When one edge is present, can that make another edge more likely to occur?",
+      "statement": "Let $F$ be uniform over all acyclic edge subsets of a finite simple graph $G$. For every pair of distinct edges $e,f$ of $G$, is $\\Pr(e\\in F\\mid f\\in F)\\le\\Pr(e\\in F)$?",
+      "title": "Are distinct edges negatively correlated in a uniform random forest?"
+    },
+    "zh": {
+      "contribution": "Purbhoo 处理了相邻边。Bolívar Centeno 在 2026 年 12 月的预印本中报告了适用于任意边对的系数 1.011243021。这里要求系数为 1。",
+      "credit": "原帖列名 Robin Pemantle，他记载了 Peter Winkler 提出的负相依问题。Jeff Kahn 明确写下了两条不同边的猜想。Gupta 将提问归于 Kahn 和 Winkler。计数采用 @ishaanzee 的定义。Kevin Purbhoo 处理了相邻边。",
+      "motivation": "得知一条边已被选中，会不会提高另一条边入选的概率？",
+      "statement": "在有限简单图 $G$ 的所有无圈边集中等概率地选取 $F$。对 $G$ 的任意两条不同的边 $e,f$，是否都有 $\\Pr(e\\in F\\mid f\\in F)\\le\\Pr(e\\in F)$？",
+      "title": "均匀随机森林中任意两条不同的边是否负相关？"
+    }
+  },
+  "repository": "lean4human/L4H-20261230-020830-42BC-UniformForestPairwiseEdgeNegativeCorrelation",
+  "review_scope": {
+    "boundary_cases": "The empty subset counts. A graph with fewer than two edges has no qualifying pair. Incident and nonincident pairs both count.",
+    "correspondence": {
+      "conclusion": "Let $F$ be uniform over all acyclic edge subsets of a finite simple graph $G$. For every pair of distinct edges $e,f$ of $G$, is $\\Pr(e\\in F\\mid f\\in F)\\le\\Pr(e\\in F)$?",
+      "correspondence": "Multiply the conditional inequality by the positive total count and the positive count for the second edge. The two sides are the joint count times the total and the product of the two individual counts.",
+      "definitions": "The count for a prescribed set counts each acyclic edge subset containing it once. The empty prescription gives the full sample size.",
+      "hypotheses": "Keep the entire vertex set, including isolated vertices. Include the empty forest. Impose no size, maximality or connectivity constraint. The two edges may share a vertex. The singleton forest containing $f$ gives the conditioning event positive probability.",
+      "reviewer": "site-review-MByHkcOJSVSu1TVKmjv2mHCXj_uVmjr2xTA4xmIsnQo",
+      "scope": "The displayed question compares two edges. Kahn’s Conjecture 10.11 and Grimmett and Winkler’s count after (1.2) specify distinct edges. The same edge twice would give one on the left but less than one on the right since the empty forest occurs. No exact general result was identified. The recent approximate factor is strictly above one.",
+      "source_statement": "Let $F$ be uniform over all acyclic edge subsets of a finite simple graph $G$. For every pair of distinct edges $e,f$ of $G$, is $\\Pr(e\\in F\\mid f\\in F)\\le\\Pr(e\\in F)$?"
+    },
+    "dependencies": "Finite simple graphs, edge sets, connectivity, acyclicity and finite cardinalities.",
+    "domains": "All finite simple graphs, connected or disconnected, and distinct edges of the same graph.",
+    "nonvacuity": "A path with two edges and a pair of disjoint edges supply examples of both cases.",
+    "preparer": "site-publication-e314caa4ac33fc5d8770d7daae2eb40d79f63441",
+    "reviewer": "site-review-MByHkcOJSVSu1TVKmjv2mHCXj_uVmjr2xTA4xmIsnQo",
+    "source_sha256": "184d65190cca28ae6375e43781fc94066e6f01f6661ae49adc9d4bb76256ee1c",
+    "target_digest": "762b1bb1ec2d52062c58f406c7ad527b7b09b19ca9251787a0564f39577d5563"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Jeff Kahn",
+      "Peter Winkler"
+    ],
+    "locator": "Open Problem Garden 1757, opening conjecture and display",
+    "path": "README.md",
+    "prior_credit": "The Garden credits Robin Pemantle, who records Peter Winkler’s question on negative dependence. Jeff Kahn states the distinct pair conjecture explicitly. Gupta credits Kahn and Winkler. The count uses the definition by @ishaanzee. Kevin Purbhoo treats incident edges.",
+    "revision": "e314caa4ac33fc5d8770d7daae2eb40d79f63441",
+    "sha256": "184d65190cca28ae6375e43781fc94066e6f01f6661ae49adc9d4bb76256ee1c"
+  },
+  "source_digest": "184d65190cca28ae6375e43781fc94066e6f01f6661ae49adc9d4bb76256ee1c",
+  "sources": {
+    "README.md": {
+      "sha256": "184d65190cca28ae6375e43781fc94066e6f01f6661ae49adc9d4bb76256ee1c"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Combinatorics.SimpleGraph.Acyclic\nimport Mathlib.Data.Set.Card\n\nnoncomputable def gardenCount {V : Type} (G : SimpleGraph V) (S : Set (Sym2 V)) : ℕ :=\n  {T : Set (Sym2 V) | T ⊆ G.edgeSet ∧ (SimpleGraph.fromEdgeSet T).IsAcyclic ∧ S ⊆ T}.ncard\n\ndef wishpool_target_prop : Prop :=\n  ∀ (V : Type) [Fintype V] (G : SimpleGraph V) (e f : Sym2 V),\n    e ∈ G.edgeSet → f ∈ G.edgeSet → e ≠ f →\n    gardenCount G {e, f} * gardenCount G ∅ ≤ gardenCount G {e} * gardenCount G {f}\n",
+    "state": "preparing",
+    "target_digest": "762b1bb1ec2d52062c58f406c7ad527b7b09b19ca9251787a0564f39577d5563"
+  },
+  "target_id": "proposition"
+}

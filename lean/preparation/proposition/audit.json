@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "An empty vertex type and isolated vertices introduce no extra edges or choices.",
+      "clause": "finite",
+      "conclusion": "The forest distribution is defined for every such graph, including disconnected graphs.",
+      "definitions": "The edge set is a finite subset of the unordered pairs of vertices.",
+      "dependencies": "SimpleGraph supplies the edge set and the finite type supplies finiteness for every count.",
+      "hypotheses": "Finiteness and simplicity are imposed by the types and no connectivity premise is added.",
+      "nonvacuity": "The three-vertex triangle supplies a valid graph with a pair of distinct edges.",
+      "quantifiers": "The assertion ranges over a finite vertex type and all simple graphs on that type.",
+      "scope_and_credit": "The simple-graph specialization retains the graph convention checked in the cited literature.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For one edge used twice the conditional probability is one while the ordinary probability can be one half.",
+      "clause": "edges",
+      "conclusion": "The count comparison concerns the same designated pair in all four factors.",
+      "definitions": "Distinctness means distinct edge labels and does not require disjoint endpoints.",
+      "dependencies": "The admissible membership and inequality guards come before the count comparison.",
+      "hypotheses": "Membership gives two actual edges and the inequality is restricted to different edges.",
+      "nonvacuity": "Two adjacent edges on the triangle satisfy the guards and exercise the comparison.",
+      "quantifiers": "The edge variables range over unordered vertex pairs and both belong to the graph edge set.",
+      "scope_and_credit": "Kahn and Grimmett and Winkler explicitly require distinctness, which is implicit in the Garden display.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty edge set and every singleton are acyclic, including on a graph with isolated vertices.",
+      "clause": "forest",
+      "conclusion": "Every admissible subset contributes exactly once in the count for its required edges.",
+      "definitions": "A forest is acyclic on the retained vertex type and is allowed to be disconnected.",
+      "dependencies": "The pinned Open Math Agents definition has the same subset and acyclicity tests.",
+      "hypotheses": "Containment in the graph edge set is required in addition to acyclicity.",
+      "nonvacuity": "The triangle has seven forest edge sets, including the empty one and all three two-edge sets.",
+      "quantifiers": "The count ranges over every subset of the edge set with the required property.",
+      "scope_and_credit": "The Garden and Pemantle use all forests independent of their sizes or numbers of components.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The triangle has total count seven and each specified edge appears in three outcomes.",
+      "clause": "uniform",
+      "conclusion": "Dividing the relevant counts by the total gives the two marginal probabilities and the joint.",
+      "definitions": "Each edge set contributes one outcome even if it has several equivalent descriptions.",
+      "dependencies": "Uniform weighting uses set cardinality and keeps every isolated vertex fixed in the type.",
+      "hypotheses": "The empty forest provides at least one outcome, so the denominator is positive.",
+      "nonvacuity": "For two different edges of the triangle the joint count is one and the marginals are three each.",
+      "quantifiers": "The sample ranges uniformly over the finite collection of all forest edge sets.",
+      "scope_and_credit": "The sample agrees with the uniform forest model in the Garden and Grimmett and Winkler.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "On the triangle the two-edge joint count is one and the conditioning count is three.",
+      "clause": "condition",
+      "conclusion": "The conditional probability is the pair count divided by the count of forests containing the second edge.",
+      "definitions": "The conditioning event is exactly the collection of forests containing the second edge.",
+      "dependencies": "Containment in the original edge set and acyclicity of a single ordinary edge ensure a nonzero denominator.",
+      "hypotheses": "That event has positive count because its singleton edge is a forest in a simple graph.",
+      "nonvacuity": "The second edge of a two-edge path appears in two forests so conditioning is possible.",
+      "quantifiers": "The condition is applied to the second edge of each distinct pair after selecting the graph.",
+      "scope_and_credit": "This follows the conditional event as rendered in the Garden formula image.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The triangle gives left product seven and right product nine, in the stated direction.",
+      "clause": "bound",
+      "conclusion": "Multiplication by the two positive denominators preserves the direction of the displayed inequality.",
+      "definitions": "The right product contains the two marginal counts and the left product contains the joint and the total.",
+      "dependencies": "The count translation depends only on uniform sampling and the established positive denominators.",
+      "hypotheses": "The total and the conditioning count are positive in the selected domain.",
+      "nonvacuity": "The two-edge path gives equality with both products four, so the weak comparison is needed.",
+      "quantifiers": "The comparison is required for every admissible graph and pair, with finite counts.",
+      "scope_and_credit": "The construction preserves Kahn and Winkler’s pairwise claim and does not assume the approximate results settle it.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "08e73a8f98b33278ef4e3cb7bf108a86a9c2a543b862dcec23b981d8fed2480a",
+  "repository": "lean4human/L4H-20261230-020830-42BC-UniformForestPairwiseEdgeNegativeCorrelation",
+  "reviewer_operation": "site-review-MByHkcOJSVSu1TVKmjv2mHCXj_uVmjr2xTA4xmIsnQo",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The source display compares conditional and unconditional edge inclusion. The pinned Kahn passage and the displayed main conjecture in Gupta supply distinctness. The two recent approximate factors cited are strictly above one, and the incident-edge theorem is narrower. The pinned text, decoded bilingual statement and Lean use the same hypothesis and conclusion. Each assigned clause was compared with the cited source.",
+  "source_digest": "184d65190cca28ae6375e43781fc94066e6f01f6661ae49adc9d4bb76256ee1c",
+  "target_id": "proposition"
+}
