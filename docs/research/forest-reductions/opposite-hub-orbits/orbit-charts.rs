@@ -286,7 +286,6 @@ struct Coordinates {
     cross: [Poly; 4],
     triple_adjusted: [Poly; 4],
     pairing_total: Poly,
-    pairing_imbalance: Poly,
     full_adjusted: Poly,
 }
 
@@ -302,7 +301,6 @@ fn coordinates(basis: &Basis, weights: &[Poly; 9]) -> Coordinates {
     let l0 = log_rank_two(p0);
     let lp = log_rank_two(pp);
     let lm = log_rank_two(pm);
-    let imbalance = &lp - &lm;
     let total = &(&lp + &lm) - &l0.times(2);
     let triple_adjusted = std::array::from_fn(|i| {
         let v: Vec<_> = (0..4).filter(|j| *j != i).collect();
@@ -319,109 +317,25 @@ fn coordinates(basis: &Basis, weights: &[Poly; 9]) -> Coordinates {
         cross,
         triple_adjusted,
         pairing_total: total,
-        pairing_imbalance: imbalance,
         full_adjusted: k,
     }
 }
 
 impl Coordinates {
-    fn common(&self) -> (Poly, Poly, Poly) {
+    fn common(&self) -> (Poly, Poly) {
         let [q0, q1, q2, q3] = &self.cross;
         let [g0, g1, g2, g3] = &self.triple_adjusted;
         let mass = &(q0 + q1) + &(q2 + q3);
         let midpoint =
             &(&(&mass * &self.apart) - &(&(g0 + g1) + &(g2 + g3))) + &self.pairing_total.times(4);
-        let loss =
-            &(&mass * &self.full_adjusted).times(2) + &self.pairing_imbalance.square().times(3);
-        (mass, midpoint, loss)
+        (mass, midpoint)
     }
 }
 
-struct Demand {
-    center: Exponents,
-    needed: i128,
-    pairs: Vec<(Exponents, Exponents)>,
-}
-
-fn binomial_square(left: Exponents, right: Exponents, weight: i128) -> Poly {
-    assert!(weight > 0);
-    let common: Exponents = std::array::from_fn(|axis| left[axis].min(right[axis]));
-    let half_difference = |power: Exponents| {
-        std::array::from_fn(|axis| {
-            let difference = power[axis] - common[axis];
-            assert_eq!(difference % 2, 0);
-            difference / 2
-        })
-    };
-    let binomial = &Poly::mono(half_difference(left), 1)
-        - &Poly::mono(half_difference(right), 1);
-    &Poly::mono(common, weight) * &binomial.square()
-}
-
-fn square_cover(name: &str, polynomial: &Poly) -> bool {
-    let positive: Vec<_> = polynomial.0.iter()
-        .filter_map(|(&exponent, &coefficient)| (coefficient > 0).then_some(exponent))
-        .collect();
-    let mut demands: Vec<_> = polynomial.0.iter().filter(|&(_, &coefficient)| coefficient < 0)
-        .map(|(&center, &coefficient)| {
-            let pairs = positive.iter().filter_map(|&left| {
-                let twice = center.map(|entry| entry.checked_mul(2).unwrap());
-                let mut right = CONSTANT;
-                for axis in 0..center.len() {
-                    right[axis] = twice[axis].checked_sub(left[axis])?;
-                }
-                (left < right && polynomial.0.get(&right).is_some_and(|&c| c > 0))
-                    .then_some((left, right))
-            }).collect();
-            Demand { center, needed: -coefficient, pairs }
-        }).collect();
-    demands.sort_by_key(|demand| demand.pairs.len());
-
-    let doubled = polynomial.times(2);
-    let mut remainder = doubled.clone();
-    let mut squared = Poly::default();
-    let mut capacity_used = 0usize;
-    let mut uncovered = Vec::new();
-    for demand in &demands {
-        let mut needed = demand.needed;
-        while needed > 0 {
-            let capacity = |&(left, right): &(Exponents, Exponents)| {
-                remainder.0.get(&left).copied().unwrap_or(0)
-                    .min(remainder.0.get(&right).copied().unwrap_or(0))
-            };
-            let Some(pair) = demand.pairs.iter().max_by_key(|pair| capacity(pair)) else {
-                break;
-            };
-            let used = capacity(pair).min(needed);
-            if used <= 0 {
-                break;
-            }
-            let (left, right) = *pair;
-            assert!(left.iter().zip(right).zip(demand.center)
-                .all(|((&a, b), c)| u16::from(a) + u16::from(b) == 2 * u16::from(c)));
-            let two_monomials = &Poly::mono(left, used) + &Poly::mono(right, used);
-            let square = &two_monomials - &Poly::mono(demand.center, 2 * used);
-            squared.add_scaled(&binomial_square(left, right, used), 1);
-            remainder.add_scaled(&square, -1);
-            needed -= used;
-            capacity_used += 1;
-        }
-        if needed != 0 {
-            uncovered.push((demand.center, needed, demand.pairs.len()));
-        }
-    }
-    assert_eq!(&remainder + &squared, doubled);
-    let complete = remainder.has_nonnegative_coefficients();
-    assert_eq!(complete, uncovered.is_empty());
-    println!("{name}: squares={capacity_used} uncovered={} first={:?}",
-        uncovered.len(), uncovered.first());
-    complete
-}
-
-fn orbit(local: &Coordinates) -> bool {
+fn orbit(local: &Coordinates, midpoint_square: &Poly) {
     let apart = &local.apart;
     let [g0, g1, g2, g3] = &local.triple_adjusted;
-    let (mass, midpoint, _) = local.common();
+    let (mass, midpoint) = local.common();
     let scaled_mass = &mass * apart;
     let x = &scaled_mass - &(g2 + g3);
     let y = &scaled_mass - &(g0 + g1);
@@ -432,49 +346,47 @@ fn orbit(local: &Coordinates) -> bool {
     let variance_product = variance.square().times(6);
     let total = mass.times(8);
     let correction = local.full_adjusted.times(8);
+    let shift = apart + &total;
+    let linear_factor = &(apart + &total.times(2)).times(3);
+    let constant_factor = &(&shift * &total).times(3);
+
     let constant = &variance_product
-        + &(&(apart + &total) * &(&(&total * &midpoint).times(3) - &correction));
-    let linear = &(&midpoint * &(apart + &total.times(2))).times(3) - &correction;
-    let certified = [square_cover("B", &midpoint), square_cover("F", &constant),
-        square_cover("J", &linear)];
-    certified.iter().all(|&complete| complete)
+        + &(&shift * &(&(&total * &midpoint).times(3) - &correction));
+    let linear = &(&midpoint * linear_factor) - &correction;
+
+    let constant_square = constant_factor * midpoint_square;
+    let linear_square = linear_factor * midpoint_square;
+    assert!(constant_factor.has_nonnegative_coefficients());
+    assert!(linear_factor.has_nonnegative_coefficients());
+    for (name, polynomial, square) in [
+        ("B", &midpoint, midpoint_square),
+        ("F", &constant, &constant_square),
+        ("J", &linear, &linear_square),
+    ] {
+        let remainder = polynomial - square;
+        assert!(remainder.has_nonnegative_coefficients(), "{name}");
+        assert_eq!(&remainder + square, *polynomial);
+        println!("{name}: {} nonnegative remainder coefficients", remainder.0.len());
+    }
 }
 
 fn main() {
     let basis = Basis::new();
     check_orbit();
-    let [b, x, d, y, t, e, f] = std::array::from_fn(Poly::var);
-    let arguments: Vec<_> = std::env::args().skip(1).collect();
-    let certified_cases = [
-        ("oppositely ordered mirror imbalances and increments",
-            [&b, &x, &d, &(&x + &y), &t, &(&e + &f), &f]),
-        ("same order with d at least x-y",
-            [&b, &(&x + &y), &(&d + &x), &y, &t, &(&e + &f), &f]),
-        ("same order with d at least e-f",
-            [&b, &(&x + &y), &(&d + &e), &y, &t, &(&e + &f), &f]),
-        ("same order with d at least f",
-            [&b, &(&x + &y), &(&d + &f), &y, &t, &(&e + &f), &f]),
-        ("same order with f at least x-y",
-            [&b, &(&x + &y), &d, &y, &t, &(&(&e + &f) + &x), &(&f + &x)]),
-        ("same order with x-y at least t",
-            [&b, &(&(&x + &y) + &t), &d, &y, &t, &(&e + &f), &f]),
-    ];
-    let exploratory_cases = [
-        ("same order of mirror imbalances and increments",
-            [&b, &(&x + &y), &d, &y, &t, &(&e + &f), &f]),
-    ];
-    let (cases, require_certificate) = match arguments.as_slice() {
-        [] => (certified_cases.as_slice(), true),
-        [mode] if mode == "--explore" => (exploratory_cases.as_slice(), false),
-        _ => panic!("usage: orbit-charts [--explore]"),
-    };
-    for &(label, [b, x, d, y, t, e, f]) in cases {
-        let a = b + x;
-        let c = d + y;
-        let weights = [&a + e, b.clone(), c.clone(), d.clone(),
-            b.clone(), a, d.clone(), &c + f, t.clone()];
+    let [b, u, d, y, t, v, f] = std::array::from_fn(Poly::var);
+    let e = &v + &f;
+    let higher_imbalance = &u + &y;
+    let balance = &(&t * &v) - &(&u * &(&(&(&v + &u) + &y) + &b.times(2)));
+    let shared_square = &f * &balance.square();
+    for (label, x, y, square) in [
+        ("opposite order", &y, &higher_imbalance, &Poly::default()),
+        ("same order", &higher_imbalance, &y, &shared_square),
+    ] {
+        let a = &b + x;
+        let c = &d + y;
+        let weights = [&a + &e, b.clone(), c.clone(), d.clone(),
+            b.clone(), a, d.clone(), &c + &f, t.clone()];
         println!("{label}");
-        let complete = orbit(&coordinates(&basis, &weights));
-        assert!(!require_certificate || complete, "incomplete certificate for {label}");
+        orbit(&coordinates(&basis, &weights), square);
     }
 }
