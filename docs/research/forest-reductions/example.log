@@ -3,3 +3,5 @@ Triangle with marked bridge, all 16 subsets: [[4, 3], [4, 3]]; 14 forests.
 Unmarked bridge: [[4, 4], [4, 2]]; its deletion gives [[2, 2], [2, 1]].
 Triangular prism, all 512 subsets: [[98, 82], [82, 52]]; determinant -1628.
 Triangular prism, third crossing activity 2: [[147, 115], [115, 71]]; determinant -2788.
+Five-edge replacements of opposite square edges, 4096 subsets: [[1024, 1024], [1024, 1023]]; determinant -1024.
+Five-edge replacements of two incident tree edges: [[256, 256], [256, 256]]; determinant 0.

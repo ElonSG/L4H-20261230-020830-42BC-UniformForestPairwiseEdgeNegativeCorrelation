@@ -34,7 +34,7 @@ At `r=1`, the difference is positive if `P₁₂>0`. If `m₁₂>0` the first te
 
 ## Arbitrary activity on the third edge
 
-Write the five unnormalized terminal partition masses of either side as `w₀, h, j, k, C`, with total `Z). Here `h,j,k` count the three single-pair states and `C` counts the all-connected state. On each side the three-terminal inequality reads
+Write the five unnormalized terminal partition masses of either side as `w₀, h, j, k, C`, with total `Z`. Here `h,j,k` count the three single-pair states and `C` counts the all-connected state. On each side the three-terminal inequality reads
 
 ```text
 Z C² ≤ (h+C)(j+C)(k+C).

@@ -23,6 +23,10 @@ Kahn and Winkler proposed the general forest correlation question. Grimmett and 
 
 If the two marks belong to a three-edge cut, the covariance is nonpositive for arbitrary nonnegative weights. With positive mark weights it is strictly negative exactly when the marks belong to a common cycle in the positive-weight subgraph. The argument combines Lean-checked cut algebra with Schubr's three-terminal stability inequality. [Proof, Lean scope and triangular prism replay](ThreeEdgeCut.md)
 
+## Four-edge matching cuts
+
+The uniform-forest conjecture is equivalent to its restriction to two disjoint marks in a four-edge matching cut whose small side induces two disjoint edges. Replacing each arbitrary marked edge by a five-edge path realizes this shape exactly and preserves the sign of its mark-table determinant. [Reduction and validation](FourEdgeCut.md)
+
 ## Prior work and weighted extension
 
 The cross-side determinant formula is a forest-count instance of [Wagner's Theorem 5.8](https://arxiv.org/pdf/math/0602648v1#page=26), made explicit in [Erickson's Lemma 3.1](https://arxiv.org/pdf/1008.3660v3#page=5). The present formalization uses the two membership tables directly. See [the weighted extension](WeightedReduction.md) for the specialization of Erickson's graphic matroid reduction to simple unweighted graphs and the verified multiplier when the marked edges are also replaced.

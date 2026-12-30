@@ -80,4 +80,28 @@ fn main() {
     assert_eq!(weighted_prism[0][0] * weighted_prism[1][1] -
         weighted_prism[0][1] * weighted_prism[1][0], -2788);
     println!("Triangular prism, third crossing activity 2: {weighted_prism:?}; determinant -2788.");
+
+    let subdivided_square = [
+        (0, 4), (4, 5), (5, 6), (6, 7), (7, 1), (1, 2),
+        (2, 8), (8, 9), (9, 10), (10, 11), (11, 3), (3, 0),
+    ];
+    let cut_vertices = [5, 6, 9, 10];
+    let cross_edges: Vec<_> = subdivided_square.iter().enumerate()
+        .filter(|(_, (u, v))| cut_vertices.contains(u) != cut_vertices.contains(v))
+        .map(|(index, _)| index)
+        .collect();
+    assert_eq!(cross_edges, [1, 3, 7, 9]);
+    let five_segments = counts::<12>(&subdivided_square, 1, 7);
+    assert_eq!(five_segments, [[1024, 1024], [1024, 1023]]);
+    assert_eq!(five_segments[0][0] * five_segments[1][1] -
+        five_segments[0][1] * five_segments[1][0], -1024);
+    println!("Five-edge replacements of opposite square edges, 4096 subsets: {five_segments:?}; determinant -1024.");
+
+    let subdivided_adjacent = [
+        (0, 3), (3, 4), (4, 5), (5, 6), (6, 1),
+        (0, 7), (7, 8), (8, 9), (9, 10), (10, 2),
+    ];
+    let tree_table = counts::<11>(&subdivided_adjacent, 1, 6);
+    assert_eq!(tree_table, [[256, 256], [256, 256]]);
+    println!("Five-edge replacements of two incident tree edges: {tree_table:?}; determinant 0.");
 }
