@@ -13,7 +13,8 @@ environment=$(CDPATH= cd -- "$1" && pwd)
 mkdir -- "$2"
 build=$(CDPATH= cd -- "$2" && pwd)
 cp "$bundle/../mirrored-midpoint/ForestMirroredMidpoint.lean" \
-  "$bundle/ForestOppositeOrbit.lean" "$bundle/orbit-charts.rs" "$build/"
+  "$bundle/ForestOppositeOrbit.lean" "$bundle/orbit-charts.rs" \
+  "$bundle/reversed-light.rs" "$build/"
 cd "$environment"
 lake env sh -ec '
   export LEAN_PATH="$1:$LEAN_PATH"

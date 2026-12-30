@@ -1,3 +1,6 @@
+#[path = "reversed-light.rs"]
+mod reversed_light;
+
 use std::collections::BTreeMap;
 use std::ops::{Add, Mul, Sub};
 
@@ -357,7 +360,7 @@ impl Coordinates {
     }
 }
 
-fn orbit(local: &Coordinates, midpoint_square: &Poly) {
+fn orbit(local: &Coordinates, midpoint_square: &Poly, polynomial_scale: i128) {
     let apart = &local.apart;
     let [g0, g1, g2, g3] = &local.triple_adjusted;
     let (mass, midpoint) = local.common();
@@ -388,8 +391,9 @@ fn orbit(local: &Coordinates, midpoint_square: &Poly) {
         ("F", &constant, &constant_square),
         ("J", &linear, &linear_square),
     ] {
-        let remainder = polynomial - square;
-        assert_eq!(&remainder + square, *polynomial);
+        let scaled = polynomial.times(polynomial_scale);
+        let remainder = &scaled - square;
+        assert_eq!(&remainder + square, scaled);
         assert!(remainder.has_nonnegative_coefficients(), "{name}");
         println!("{name}: {} nonnegative remainder coefficients", remainder.0.len());
         if name == "F" {
@@ -454,8 +458,9 @@ fn main() {
             first_heavy, &d + &second_offset, second_heavy, t.clone(),
         ];
         println!("opposite hubs, {label}");
-        orbit(&coordinates(&basis, &opposite_hub_weights), opposite_hub_square);
+        orbit(&coordinates(&basis, &opposite_hub_weights), opposite_hub_square, 1);
         println!("same hub, {label}");
-        orbit(&coordinates(&basis, &same_hub_weights), same_hub_square);
+        orbit(&coordinates(&basis, &same_hub_weights), same_hub_square, 1);
     }
+    reversed_light::verify(&basis);
 }

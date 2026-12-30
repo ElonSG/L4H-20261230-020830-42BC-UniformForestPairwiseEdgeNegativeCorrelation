@@ -39,6 +39,9 @@ a simple cycle through both marks. This characterization is for
 assemblies consisting of the specified pieces.
 The universal two-edge conjecture remains open.
 
+[Reversing the light activities on one pair](ReversedLightSpokes.md) gives
+two more families under additional parameter inequalities.
+
 ## Equal light spokes and independent heavy spokes
 
 The specialization $s=r=0$ recovers the earlier equal-light families.
