@@ -5,3 +5,4 @@ Triangular prism, all 512 subsets: [[98, 82], [82, 52]]; determinant -1628.
 Triangular prism, third crossing activity 2: [[147, 115], [115, 71]]; determinant -2788.
 Five-edge replacements of opposite square edges, 4096 subsets: [[1024, 1024], [1024, 1023]]; determinant -1024.
 Five-edge replacements of two incident tree edges: [[256, 256], [256, 256]]; determinant 0.
+Unperturbed four-port graph, 4096 subsets at scale 256: [[36608, 31808], [31808, 27632]].

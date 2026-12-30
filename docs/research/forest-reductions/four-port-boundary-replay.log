@@ -1,0 +1,67 @@
+ForestBridge.lean: OK
+ForestTwoTerminal.lean: OK
+ForestWeightTransfer.lean: OK
+ForestCutGeometry.lean: OK
+ForestThreeEdgeCut.lean: OK
+ForestFourEdgeCut.lean: OK
+Target.lean: OK
+separator-example.rs: OK
+subdivision-example.rs: OK
+bridge-deletion-replay.log: OK
+example.log: OK
+subdivision.log: OK
+two-terminal-replay.log: OK
+weight-replay.log: OK
+three-edge-cut-replay.log: OK
+README.md: OK
+WeightedReduction.md: OK
+ThreeEdgeCut.md: OK
+FourEdgeCut.md: OK
+replay.sh: OK
+four-edge-cut-replay.log: OK
+ForestFourPortBoundary.lean: OK
+FourPortBoundary.md: OK
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+replaying Target
+'UniformForest.bridge_pair_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.bridge_delete_preserves_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying ForestBridge
+'UniformForest.two_terminal_cross_nonpositive' depends on axioms: [propext, Quot.sound]
+'UniformForest.square_table' does not depend on any axioms
+replaying ForestTwoTerminal
+'UniformForest.same_mark_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.subdivided_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying ForestWeightTransfer
+'UniformForest.two_crossing_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.three_crossing_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying ForestCutGeometry
+'UniformForest.three_cut_difference' depends on axioms: [propext, Quot.sound]
+'UniformForest.three_cut_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.three_terminal_defect' depends on axioms: [propext]
+'UniformForest.three_cut_nonnegative_all_activities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.three_cut_strict_at_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.triangular_prism_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.weighted_triangular_prism_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.three_cut_abstract_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying ForestThreeEdgeCut
+'UniformForest.five_segment_determinant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.five_segment_same_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying ForestFourEdgeCut
+'UniformForest.three_segment_determinant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.boundary_example_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.boundary_example_lower_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.boundary_example_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.unperturbed_example_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.boundary_example_four_terminal_equalities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.boundary_example_bado_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying ForestFourPortBoundary
+Square, all 16 subsets: [[4, 4], [4, 3]]; 15 forests; determinant -4.
+Triangle with marked bridge, all 16 subsets: [[4, 3], [4, 3]]; 14 forests.
+Unmarked bridge: [[4, 4], [4, 2]]; its deletion gives [[2, 2], [2, 1]].
+Triangular prism, all 512 subsets: [[98, 82], [82, 52]]; determinant -1628.
+Triangular prism, third crossing activity 2: [[147, 115], [115, 71]]; determinant -2788.
+Five-edge replacements of opposite square edges, 4096 subsets: [[1024, 1024], [1024, 1023]]; determinant -1024.
+Five-edge replacements of two incident tree edges: [[256, 256], [256, 256]]; determinant 0.
+Unperturbed four-port graph, 4096 subsets at scale 256: [[36608, 31808], [31808, 27632]].
+Original, 16 edge subsets: [[144, 48], [48, 15]] at integer scale 3^4.
+Subdivision, 256 edge subsets: [[64, 64], [64, 63]].

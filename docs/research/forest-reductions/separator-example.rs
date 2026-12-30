@@ -104,4 +104,15 @@ fn main() {
     let tree_table = counts::<11>(&subdivided_adjacent, 1, 6);
     assert_eq!(tree_table, [[256, 256], [256, 256]]);
     println!("Five-edge replacements of two incident tree edges: {tree_table:?}; determinant 0.");
+
+    let four_ports = [
+        (0, 1), (0, 3), (1, 2), (2, 3), // activity 1/4
+        (0, 2), (1, 3),                 // activity 1
+        (0, 4), (4, 5), (5, 2), (1, 6), (6, 7), (7, 3),
+    ];
+    let port_control = weighted_counts::<8>(&four_ports, 6, 9, |mask| {
+        4_i32.pow(4 - (mask & 0b1111).count_ones())
+    });
+    assert_eq!(port_control, [[36608, 31808], [31808, 27632]]);
+    println!("Unperturbed four-port graph, 4096 subsets at scale 256: {port_control:?}.");
 }
