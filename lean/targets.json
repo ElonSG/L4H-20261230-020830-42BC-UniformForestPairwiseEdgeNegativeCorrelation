@@ -12,19 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "762b1bb1ec2d52062c58f406c7ad527b7b09b19ca9251787a0564f39577d5563",
-      "source": {
-        "revision": "e314caa4ac33fc5d8770d7daae2eb40d79f63441",
-        "path": "README.md",
-        "sha256": "184d65190cca28ae6375e43781fc94066e6f01f6661ae49adc9d4bb76256ee1c",
-        "authors": [
-          "Jeff Kahn",
-          "Peter Winkler"
-        ],
-        "locator": "Open Problem Garden 1757, opening conjecture and display",
-        "prior_credit": "The Garden credits Robin Pemantle, who records Peter Winkler’s question on negative dependence. Jeff Kahn states the distinct pair conjecture explicitly. Gupta credits Kahn and Winkler. The count uses the definition by @ishaanzee. Kevin Purbhoo treats incident edges."
-      },
       "reading": {
         "en": {
           "statement": "Let $F$ be uniform over all acyclic edge subsets of a finite simple graph $G$. For every pair of distinct edges $e,f$ of $G$, is $\\Pr(e\\in F\\mid f\\in F)\\le\\Pr(e\\in F)$?",
@@ -36,7 +23,44 @@
           "title": "均匀随机森林中任意两条不同的边是否负相关？",
           "value": "Purbhoo 处理了相邻边。Bolívar Centeno 在 2026 年 12 月的预印本中报告了适用于任意边对的系数 1.011243021。这里要求系数为 1。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "The empty subset counts. A graph with fewer than two edges has no qualifying pair. Incident and nonincident pairs both count.",
+        "correspondence": {
+          "conclusion": "Let $F$ be uniform over all acyclic edge subsets of a finite simple graph $G$. For every pair of distinct edges $e,f$ of $G$, is $\\Pr(e\\in F\\mid f\\in F)\\le\\Pr(e\\in F)$?",
+          "correspondence": "Multiply the conditional inequality by the positive total count and the positive count for the second edge. The two sides are the joint count times the total and the product of the two individual counts.",
+          "definitions": "The count for a prescribed set counts each acyclic edge subset containing it once. The empty prescription gives the full sample size.",
+          "hypotheses": "Keep the entire vertex set, including isolated vertices. Include the empty forest. Impose no size, maximality or connectivity constraint. The two edges may share a vertex. The singleton forest containing $f$ gives the conditioning event positive probability.",
+          "reviewer": "site-review-MByHkcOJSVSu1TVKmjv2mHCXj_uVmjr2xTA4xmIsnQo",
+          "scope": "The displayed question compares two edges. Kahn’s Conjecture 10.11 and Grimmett and Winkler’s count after (1.2) specify distinct edges. The same edge twice would give one on the left but less than one on the right since the empty forest occurs. No exact general result was identified. The recent approximate factor is strictly above one.",
+          "source_statement": "Let $F$ be uniform over all acyclic edge subsets of a finite simple graph $G$. For every pair of distinct edges $e,f$ of $G$, is $\\Pr(e\\in F\\mid f\\in F)\\le\\Pr(e\\in F)$?"
+        },
+        "dependencies": "Finite simple graphs, edge sets, connectivity, acyclicity and finite cardinalities.",
+        "domains": "All finite simple graphs, connected or disconnected, and distinct edges of the same graph.",
+        "evidence": {
+          "audit_sha256": "6469054430b48e14895a86a6bc584480fa8f5cb4084cd6088ddf43bdcd5cd493",
+          "owner_pull_request": 1,
+          "proposal_sha256": "08e73a8f98b33278ef4e3cb7bf108a86a9c2a543b862dcec23b981d8fed2480a"
+        },
+        "nonvacuity": "A path with two edges and a pair of disjoint edges supply examples of both cases.",
+        "preparer": "site-publication-e314caa4ac33fc5d8770d7daae2eb40d79f63441",
+        "reviewer": "site-review-MByHkcOJSVSu1TVKmjv2mHCXj_uVmjr2xTA4xmIsnQo",
+        "source_sha256": "184d65190cca28ae6375e43781fc94066e6f01f6661ae49adc9d4bb76256ee1c",
+        "target_digest": "762b1bb1ec2d52062c58f406c7ad527b7b09b19ca9251787a0564f39577d5563"
+      },
+      "source": {
+        "authors": [
+          "Jeff Kahn",
+          "Peter Winkler"
+        ],
+        "locator": "Open Problem Garden 1757, opening conjecture and display",
+        "path": "README.md",
+        "prior_credit": "The Garden credits Robin Pemantle, who records Peter Winkler’s question on negative dependence. Jeff Kahn states the distinct pair conjecture explicitly. Gupta credits Kahn and Winkler. The count uses the definition by @ishaanzee. Kevin Purbhoo treats incident edges.",
+        "revision": "e314caa4ac33fc5d8770d7daae2eb40d79f63441",
+        "sha256": "184d65190cca28ae6375e43781fc94066e6f01f6661ae49adc9d4bb76256ee1c"
+      },
+      "state": "ready",
+      "target_digest": "762b1bb1ec2d52062c58f406c7ad527b7b09b19ca9251787a0564f39577d5563"
     }
   }
 }
