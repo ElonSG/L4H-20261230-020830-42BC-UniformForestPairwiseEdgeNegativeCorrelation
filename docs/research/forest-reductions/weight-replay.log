@@ -1,0 +1,3 @@
+'UniformForest.same_mark_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.subdivided_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying ForestWeightTransfer

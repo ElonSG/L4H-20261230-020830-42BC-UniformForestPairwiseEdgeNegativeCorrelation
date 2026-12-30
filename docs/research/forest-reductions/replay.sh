@@ -15,7 +15,7 @@ lake env sh -eu -c '
   test "$(cat lean-toolchain)" = leanprover/lean4:v4.35.0
   test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
   export LEAN_PATH="$work${LEAN_PATH:+:$LEAN_PATH}"
-  for module in Target ForestBridge ForestTwoTerminal; do
+  for module in Target ForestBridge ForestTwoTerminal ForestWeightTransfer; do
     lean --trust=0 -j1 -DwarningAsError=true --root="$sources" \
       -o "$work/$module.olean" "$sources/$module.lean"
     leanchecker -v "$module"
@@ -23,3 +23,5 @@ lake env sh -eu -c '
 ' replay "$sources" "$work"
 rustc --edition=2021 -D warnings -O "$sources/separator-example.rs" -o "$work/separator-example"
 "$work/separator-example"
+rustc --edition=2021 -D warnings -O "$sources/subdivision-example.rs" -o "$work/subdivision-example"
+"$work/subdivision-example"
