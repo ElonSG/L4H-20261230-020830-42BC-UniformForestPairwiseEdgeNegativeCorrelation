@@ -1,0 +1,3 @@
+'UniformForest.bridge_pair_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.bridge_delete_preserves_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying ForestBridge

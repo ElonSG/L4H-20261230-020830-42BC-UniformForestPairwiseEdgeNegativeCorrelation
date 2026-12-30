@@ -1,0 +1,3 @@
+Square, all 16 subsets: [[4, 4], [4, 3]]; 15 forests; determinant -4.
+Triangle with marked bridge, all 16 subsets: [[4, 3], [4, 3]]; 14 forests.
+Unmarked bridge: [[4, 4], [4, 2]]; its deletion gives [[2, 2], [2, 1]].
