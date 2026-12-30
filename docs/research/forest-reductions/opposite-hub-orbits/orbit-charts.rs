@@ -188,8 +188,8 @@ fn check_orbit() {
     println!("terminal relabeling: eight distinct actions with balanced coordinates");
 }
 
-type Exponents = [u8; 8];
-const CONSTANT: Exponents = [0; 8];
+type Exponents = [u8; 9];
+const CONSTANT: Exponents = [0; 9];
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Poly(BTreeMap<Exponents, i128>);
@@ -364,8 +364,8 @@ fn orbit(local: &Coordinates, midpoint_square: &Poly) {
         ("J", &linear, &linear_square),
     ] {
         let remainder = polynomial - square;
-        assert!(remainder.has_nonnegative_coefficients(), "{name}");
         assert_eq!(&remainder + square, *polynomial);
+        assert!(remainder.has_nonnegative_coefficients(), "{name}");
         println!("{name}: {} nonnegative remainder coefficients", remainder.0.len());
     }
 }
@@ -373,7 +373,7 @@ fn orbit(local: &Coordinates, midpoint_square: &Poly) {
 fn main() {
     let basis = Basis::new();
     check_orbit();
-    let [b, u, d, lower_imbalance, t, v, lower_increment, offset] =
+    let [b, u, d, lower_imbalance, t, v, lower_increment, offset, second_offset] =
         std::array::from_fn(Poly::var);
     let higher_increment = &v + &lower_increment;
     let higher_imbalance = &u + &lower_imbalance;
@@ -383,32 +383,26 @@ fn main() {
     let same_order_form = &(&t * &gap_with_offset)
         - &(&u * &(&(&gap_with_offset + &higher_imbalance) + &two_b));
     let same_order_square = &lower_increment * &same_order_form.square();
-    let opposite_order_form = &(&t * &offset)
-        - &(&u * &(&(&higher_imbalance + &two_b) + &offset));
+    let opposite_order_form = &(&t * &second_offset)
+        - &(&u * &(&(&higher_imbalance + &two_d) + &second_offset));
     let opposite_order_extra = &(&t * &v)
-        - &(&lower_imbalance * &(&u + &two_b));
+        - &(&lower_imbalance * &(&u + &two_d));
     let opposite_order_squares = &(&higher_increment * &opposite_order_form.square())
-        + &(&offset * &opposite_order_extra.square());
-    let reverse_order_form = &(&t * &v)
-        - &(&u * &(&(&v + &higher_imbalance) + &two_d));
-    let reverse_order_extra = &(&t * &v) - &(&two_b * &lower_imbalance);
-    let reverse_order_squares = &(&lower_increment * &reverse_order_form.square())
-        + &(&offset * &reverse_order_extra.square());
-    let zero = Poly::default();
+        + &(&second_offset * &opposite_order_extra.square());
+    let reverse_order_extra = &(&t * &v) - &(&two_d * &lower_imbalance);
+    let same_order_squares = &same_order_square
+        + &(&second_offset * &reverse_order_extra.square());
     for (label, x, y, e, f, square) in [
         ("e >= f, x <= y", &lower_imbalance, &higher_imbalance,
-            &higher_increment, &lower_increment, &zero),
+            &higher_increment, &lower_increment, &opposite_order_squares),
         ("e >= f, x >= y", &higher_imbalance, &lower_imbalance,
-            &higher_increment, &lower_increment, &same_order_square),
-        ("e <= f, x >= y", &higher_imbalance, &lower_imbalance,
-            &lower_increment, &higher_increment, &opposite_order_squares),
-        ("e <= f, x <= y", &lower_imbalance, &higher_imbalance,
-            &lower_increment, &higher_increment, &reverse_order_squares),
+            &higher_increment, &lower_increment, &same_order_squares),
     ] {
         let a = &b + x;
         let c = &d + y;
-        let weights = [&(&a + e) + &offset, b.clone(), c.clone(), d.clone(),
-            &b + &offset, &a + &offset, d.clone(), &c + f, t.clone()];
+        let weights = [&(&a + e) + &offset, b.clone(), &c + &second_offset,
+            &d + &second_offset, &b + &offset, &a + &offset, d.clone(),
+            &(&c + f) + &second_offset, t.clone()];
         println!("{label}");
         orbit(&coordinates(&basis, &weights), square);
     }
