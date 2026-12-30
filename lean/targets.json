@@ -9,5 +9,34 @@
   "harness_revision": "2013bfc6f06d0a547d796402183209880f496026",
   "repository": "lean4human/L4H-20261230-020830-42BC-UniformForestPairwiseEdgeNegativeCorrelation",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "762b1bb1ec2d52062c58f406c7ad527b7b09b19ca9251787a0564f39577d5563",
+      "source": {
+        "revision": "e314caa4ac33fc5d8770d7daae2eb40d79f63441",
+        "path": "README.md",
+        "sha256": "184d65190cca28ae6375e43781fc94066e6f01f6661ae49adc9d4bb76256ee1c",
+        "authors": [
+          "Jeff Kahn",
+          "Peter Winkler"
+        ],
+        "locator": "Open Problem Garden 1757, opening conjecture and display",
+        "prior_credit": "The Garden credits Robin Pemantle, who records Peter Winkler’s question on negative dependence. Jeff Kahn states the distinct pair conjecture explicitly. Gupta credits Kahn and Winkler. The count uses the definition by @ishaanzee. Kevin Purbhoo treats incident edges."
+      },
+      "reading": {
+        "en": {
+          "statement": "Let $F$ be uniform over all acyclic edge subsets of a finite simple graph $G$. For every pair of distinct edges $e,f$ of $G$, is $\\Pr(e\\in F\\mid f\\in F)\\le\\Pr(e\\in F)$?",
+          "title": "Are distinct edges negatively correlated in a uniform random forest?",
+          "value": "Purbhoo treats adjacent edges. Bolívar Centeno reports a factor of 1.011243021 for arbitrary pairs in a December 2026 preprint. The question asks for one."
+        },
+        "zh": {
+          "statement": "在有限简单图 $G$ 的所有无圈边集中等概率地选取 $F$。对 $G$ 的任意两条不同的边 $e,f$，是否都有 $\\Pr(e\\in F\\mid f\\in F)\\le\\Pr(e\\in F)$？",
+          "title": "均匀随机森林中任意两条不同的边是否负相关？",
+          "value": "Purbhoo 处理了相邻边。Bolívar Centeno 在 2026 年 12 月的预印本中报告了适用于任意边对的系数 1.011243021。这里要求系数为 1。"
+        }
+      }
+    }
+  }
 }
