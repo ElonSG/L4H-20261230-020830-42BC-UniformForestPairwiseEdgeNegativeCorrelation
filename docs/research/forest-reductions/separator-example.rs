@@ -26,6 +26,15 @@ fn counts<const N: usize>(
     first: usize,
     second: usize,
 ) -> [[i32; 2]; 2] {
+    weighted_counts::<N>(edges, first, second, |_| 1)
+}
+
+fn weighted_counts<const N: usize>(
+    edges: &[(usize, usize)],
+    first: usize,
+    second: usize,
+    weight: impl Fn(usize) -> i32,
+) -> [[i32; 2]; 2] {
     let mut table = [[0; 2]; 2];
     for mask in 0..(1usize << edges.len()) {
         let mut components = Components::<N>::new();
@@ -33,7 +42,7 @@ fn counts<const N: usize>(
             mask & (1 << i) == 0 || components.add(u, v)
         });
         if acyclic {
-            table[(mask >> first) & 1][(mask >> second) & 1] += 1;
+            table[(mask >> first) & 1][(mask >> second) & 1] += weight(mask);
         }
     }
     table
@@ -64,4 +73,11 @@ fn main() {
     assert_eq!(prism_table[0][0] * prism_table[1][1] -
         prism_table[0][1] * prism_table[1][0], -1628);
     println!("Triangular prism, all 512 subsets: {prism_table:?}; determinant -1628.");
+    let weighted_prism = weighted_counts::<6>(&prism, 0, 1, |mask| {
+        if mask & (1 << 2) == 0 { 1 } else { 2 }
+    });
+    assert_eq!(weighted_prism, [[147, 115], [115, 71]]);
+    assert_eq!(weighted_prism[0][0] * weighted_prism[1][1] -
+        weighted_prism[0][1] * weighted_prism[1][0], -2788);
+    println!("Triangular prism, third crossing activity 2: {weighted_prism:?}; determinant -2788.");
 }

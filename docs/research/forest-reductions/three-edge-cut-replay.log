@@ -1,7 +1,10 @@
 'UniformForest.three_cut_difference' depends on axioms: [propext, Quot.sound]
 'UniformForest.three_cut_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.three_terminal_defect' depends on axioms: [propext]
+'UniformForest.three_cut_nonnegative_all_activities' depends on axioms: [propext, Classical.choice, Quot.sound]
 'UniformForest.three_cut_strict_at_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 'UniformForest.triangular_prism_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformForest.weighted_triangular_prism_table' depends on axioms: [propext, Classical.choice, Quot.sound]
 'UniformForest.three_cut_abstract_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
 replaying ForestThreeEdgeCut
 'UniformForest.two_crossing_edges' depends on axioms: [propext, Classical.choice, Quot.sound]

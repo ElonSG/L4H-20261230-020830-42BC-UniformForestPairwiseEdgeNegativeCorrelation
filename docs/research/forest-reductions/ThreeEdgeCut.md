@@ -1,6 +1,6 @@
 # Negative forest correlation on a three-edge cut
 
-Let the vertices of a finite simple graph be divided into two sets, with exactly three edges between the sets. Mark two of these edges, `e` and `f`, and write `g` for the third. In the weighted random forest measure, the two marks have nonpositive covariance whenever the weight `r` of `g` belongs to `[0,1]`. The other edge weights may be arbitrary nonnegative numbers. In the uniform measure the covariance is strictly negative exactly when a simple cycle contains both marks.
+Let the vertices of a finite simple graph be divided into two sets, with exactly three edges between the sets. Mark two of these edges, `e` and `f`, and write `g` for the third, with weight `r`. The two marks have nonpositive covariance for arbitrary nonnegative edge weights. When both marks have positive weights, the covariance is strictly negative exactly when a simple cycle in the positive-weight subgraph contains both marks.
 
 The model counts every acyclic subset, keeping all vertices, including isolated vertices. The empty forest has weight 1. The uniform statement therefore has the counting convention of the [fixed Lean4Human target](https://github.com/lean4human/L4H-20261230-020830-42BC-UniformForestPairwiseEdgeNegativeCorrelation/blob/557846e861b088cbdcfcd24b907584be8dc4e2fe/lean/targets/proposition/Target.lean).
 
@@ -32,12 +32,33 @@ All three terms are nonnegative for `0 ≤ r ≤ 1`. A membership table yields n
 
 At `r=1`, the difference is positive if `P₁₂>0`. If `m₁₂>0` the first term is positive. If `mₐ>0` then the last term is positive. In the uniform graph model, `P₁₂>0` is equivalent to the existence of a common cycle. A cycle through both marks uses exactly those two crossing edges because every cycle crosses a vertex cut an even number of times. Its two interior paths give an admissible pair of side forests for `P₁₂`. The converse follows by joining the two corresponding side paths. If `P₁₂=0`, at least one of `P₁₃,P₂₃` also vanishes. Otherwise the endpoints of all three crossing edges are mutually connected on each full side by transitivity. A spanning tree of each affected side component would then give an interior choice with `mₐ>0`. Thus the difference vanishes in the remaining case.
 
-The five abstract masses alone do not give the sign for every `r>1`. Lean evaluates the difference at `(m₀,m₁₂,m₁₃,m₂₃,mₐ)=(1,0,0,0,1)` and `r=2) as `-2`. This is an algebraic example with no asserted graph realization.
+## Arbitrary activity on the third edge
+
+Write the five unnormalized terminal partition masses of either side as `w₀, h, j, k, C`, with total `Z). Here `h,j,k` count the three single-pair states and `C` counts the all-connected state. On each side the three-terminal inequality reads
+
+```text
+Z C² ≤ (h+C)(j+C)(k+C).
+```
+
+For distinct terminals, normalize by `w₀>0` and substitute `d=C-E` and `E=hj+hk+jk` in the normalized inequality `d²+dE≤hjk`. This yields `C²-CE≤hjk`. Undoing the normalization gives `w₀ C²≤hjk+C(hj+hk+jk)`, equivalent to the displayed inequality by expansion. When two terminals coincide, their labels are always connected. Only their single-pair state and the all-connected state are possible, so both sides equal `Z C²`. If all three labels coincide, both sides equal `C³`. [Schubr, edition 17, Lemma 2.1](https://zenodo.org/records/25518439/files/negative_edge_correlation_three_terminal_forest_interface_ed17.pdf#page=7)
+
+Each of `P₁₂,P₁₃,P₂₃` factors into the two corresponding pair-connectivity masses of the interiors. The all-connected mass `mₐ` and total `T` also factor. Multiplying the side inequalities gives `T mₐ² ≤ P₁₂ P₁₃ P₂₃`. Rearranging the same determinant gives
+
+```text
+M01 M10 - M00 M11
+  = T P₁₂ + 2 r T m₁₂ + r² (T P₁₂ + P₁₃ P₂₃ - 2 T mₐ).
+```
+
+The arithmetic–geometric mean inequality shows the coefficient of `r²` is nonnegative, since the product of `T P₁₂` and `P₁₃ P₂₃` is at least `T² mₐ²`. Lean checks the homogeneous expansion and sign implication from the two side inequalities. The written proof uses the cited stability result for those premises.
+
+For arbitrary nonnegative weights, the constant term is positive when `P₁₂>0`. With positive mark weights this is equivalent to a common cycle in the positive-weight subgraph by the same two-path argument as in the uniform case. If `P₁₂=0`, simultaneous positive values of `P₁₃,P₂₃` would put all three terminals in one positive-weight component on each side. Spanning trees of those components would give `mₐ>0`. Thus one of those pair masses vanishes and the covariance is zero.
+
+Lean also checks the abstract example `(m₀,m₁₂,m₁₃,m₂₃,mₐ)=(1,0,0,0,1)` at `r=2`, where the determinant difference is `-2`. Those masses violate the joined stability inequality.
 
 ## Exact control and related results
 
-In a triangular prism, cut the three edges joining the two triangles. Each triangle has one discrete forest, one forest for each single-pair partition, and three trees. Combining the two lists gives aggregate counts `(19,7,7,7,9)`. The formula gives `[[98,82],[82,52]]` and difference `1628`. The Rust example enumerates all 512 edge subsets of the original prism and independently gives the same four counts. A triangle with a marked pendant edge in the same replay gives an equality control for the count convention.
+In a triangular prism, cut the three edges joining the two triangles. Each triangle has one discrete forest, one forest for each single-pair partition, and three trees. Combining the two lists gives aggregate counts `(19,7,7,7,9)`. The formula gives `[[98,82],[82,52]]` and difference `1628` at `r=1`. At `r=2` it gives `[[147,115],[115,71]]` and difference `2788`. The Rust example enumerates all 512 edge subsets of the original prism and independently gives both tables. A triangle with a marked pendant edge in the same replay gives an equality control for the count convention.
 
-Purbhoo's Theorem 1.2 covers incident marks with arbitrary weights. Schubr's Theorems 1.1 and 1.6 use three-terminal attachments and a restriction on components after deleting the four marked endpoints. Titov's later result permits linked cross paths with two-terminal substitutions. The proof here uses a bound on the number of edges crossing a vertex cut and the weight of the single unmarked crossing edge. It places no structural restriction on the two interior graphs and uses no incident-edge theorem. [Purbhoo, Theorem 1.2](https://arxiv.org/pdf/2612.21051v1#page=2) · [Schubr, edition 17, Theorems 1.1 and 1.6](https://zenodo.org/records/25518439/files/negative_edge_correlation_three_terminal_forest_interface_ed17.pdf) · [Titov, linked cross paths](https://github.com/OpenRSI-Foundation/physics-commons/issues/1068)
+Purbhoo's Theorem 1.2 covers incident marks with arbitrary weights. Schubr's Theorems 1.1 and 1.6 use three-terminal attachments and a restriction on components after deleting the four marked endpoints. Titov's extension of his earlier result permits linked cross paths with two-terminal substitutions. The proof here uses the three-edge cut and the stability inequality on each side. It allows arbitrary graphs on the two sides. [Purbhoo, Theorem 1.2](https://arxiv.org/pdf/2612.21051v1#page=2) · [Schubr, edition 17, Theorems 1.1 and 1.6](https://zenodo.org/records/25518439/files/negative_edge_correlation_three_terminal_forest_interface_ed17.pdf) · [Titov, linked cross paths](https://github.com/OpenRSI-Foundation/physics-commons/issues/1068)
 
 The new Lean code and this note are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Use the replay command in the parent README to check the frozen file, Lean sources and original-graph enumeration.

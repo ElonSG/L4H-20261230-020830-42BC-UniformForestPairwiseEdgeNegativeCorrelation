@@ -21,7 +21,7 @@ Kahn and Winkler proposed the general forest correlation question. Grimmett and 
 
 ## Three-edge cuts
 
-If the two marks belong to a three-edge cut, the covariance is nonpositive whenever the weight of the third crossing edge belongs to $[0,1]$. For the uniform measure it is strictly negative exactly when the marks belong to a common cycle. This includes cuts whose marked edges are disjoint. [Proof, Lean scope and triangular prism replay](ThreeEdgeCut.md)
+If the two marks belong to a three-edge cut, the covariance is nonpositive for arbitrary nonnegative weights. With positive mark weights it is strictly negative exactly when the marks belong to a common cycle in the positive-weight subgraph. The argument combines Lean-checked cut algebra with Schubr's three-terminal stability inequality. [Proof, Lean scope and triangular prism replay](ThreeEdgeCut.md)
 
 ## Prior work and weighted extension
 
