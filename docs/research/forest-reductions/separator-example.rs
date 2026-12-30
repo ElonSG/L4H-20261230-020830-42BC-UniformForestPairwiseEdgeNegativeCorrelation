@@ -115,4 +115,16 @@ fn main() {
     });
     assert_eq!(port_control, [[36608, 31808], [31808, 27632]]);
     println!("Unperturbed four-port graph, 4096 subsets at scale 256: {port_control:?}.");
+    let crossed_tree = [(0, 4), (2, 4), (1, 5), (3, 5), (4, 5), (0, 1), (2, 3)];
+    let crossed_table = counts::<6>(&crossed_tree, 5, 6);
+    assert_eq!(crossed_table, [[32, 28], [28, 24]]);
+    println!("Crossed tree with marked edges, all 128 subsets: {crossed_table:?}.");
+
+    let crossed_cut = [
+        (0, 4), (2, 4), (1, 5), (3, 5), (4, 5), (0, 6), (6, 7), (7, 1),
+        (2, 8), (8, 9), (9, 3),
+    ];
+    let crossed_cut_table = counts::<10>(&crossed_cut, 5, 8);
+    assert_eq!(crossed_cut_table, [[512, 496], [496, 480]]);
+    println!("Crossed tree after mark subdivision, all 2048 subsets: {crossed_cut_table:?}.");
 }

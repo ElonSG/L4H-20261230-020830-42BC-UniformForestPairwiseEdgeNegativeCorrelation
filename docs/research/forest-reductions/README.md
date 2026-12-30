@@ -29,6 +29,8 @@ The uniform-forest conjecture is equivalent to its restriction to two disjoint m
 
 A rational specialization of Bado's abstract partition table shows that known local partition tests alone cannot yield the sign in this cut calculation. The test uses the same two-edge shore and four crossing edges. [Limitation and exact verification](FourPortBoundary.md)
 
+Titov’s sufficient conditions for four-terminal composition imply a Rayleigh lower bound given by two squares. A smallest crossed tree illustrates both the bound and the matching-cut transfer. [Composition bound and exact example](FourPortComposition.md)
+
 ## Prior work and weighted extension
 
 The cross-side determinant formula is a forest-count instance of [Wagner's Theorem 5.8](https://arxiv.org/pdf/math/0602648v1#page=26), made explicit in [Erickson's Lemma 3.1](https://arxiv.org/pdf/1008.3660v3#page=5). The present formalization uses the two membership tables directly. See [the weighted extension](WeightedReduction.md) for the specialization of Erickson's graphic matroid reduction to simple unweighted graphs and the verified multiplier when the marked edges are also replaced.
