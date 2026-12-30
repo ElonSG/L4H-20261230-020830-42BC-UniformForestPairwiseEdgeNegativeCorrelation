@@ -448,8 +448,16 @@ fn main() {
     let certified_cases = [
         ("oppositely ordered mirror imbalances and increments",
             [&b, &x, &d, &(&x + &y), &t, &(&e + &f), &f]),
-        ("light spokes dominate imbalances and increments",
-            [&(&(&b + &e) + &x), &x, &(&(&d + &f) + &y), &y, &t, &e, &f]),
+        ("same order with d at least x-y",
+            [&b, &(&x + &y), &(&d + &x), &y, &t, &(&e + &f), &f]),
+        ("same order with d at least e-f",
+            [&b, &(&x + &y), &(&d + &e), &y, &t, &(&e + &f), &f]),
+        ("same order with d at least f",
+            [&b, &(&x + &y), &(&d + &f), &y, &t, &(&e + &f), &f]),
+        ("same order with f at least x-y",
+            [&b, &(&x + &y), &d, &y, &t, &(&(&e + &f) + &x), &(&f + &x)]),
+        ("same order with x-y at least t",
+            [&b, &(&(&x + &y) + &t), &d, &y, &t, &(&e + &f), &f]),
     ];
     let exploratory_cases = [
         ("same order of mirror imbalances and increments",
