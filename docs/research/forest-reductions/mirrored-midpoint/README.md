@@ -131,6 +131,10 @@ case and the full forest correlation conjecture remain open.
 [Erickson, Chapter 5](https://uwspace.uwaterloo.ca/bitstreams/8ce5ad01-9319-4576-94d0-d74ca6d93f19/download) ·
 [Zhang and Cui](https://github.com/OpenRSI-Foundation/physics-commons/issues/2143)
 
+The [asymmetric extension](PairedAsymmetricPieces.md) allows two
+independent increments at one hub when the assembled cross masses
+have balanced row and column totals.
+
 ## Replay
 
 Run the following with the topic's Lean v4.35.0 environment and the
@@ -138,8 +142,8 @@ Mathlib revision checked by the script.
 
     sh replay.sh PINNED_LAKE_ENV FRESH_WORK_DIR
 
-The replay compiles and independently kernel-checks the algebra in
-ForestMirroredMidpoint.lean, then runs the exact coefficient
-enumeration from source. The graph-to-partition argument and assembly
-step are given above. The new material is available under
+The replay compiles and independently kernel-checks both Lean modules,
+then runs the exact coefficient enumeration from source. The
+graph-to-partition and assembly arguments are given in the written
+proofs. The new material is available under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

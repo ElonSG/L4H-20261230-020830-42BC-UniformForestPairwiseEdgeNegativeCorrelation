@@ -12,13 +12,16 @@ environment=$(CDPATH= cd -- "$1" && pwd)
 (cd "$bundle" && shasum -a 256 -c SHA256SUMS)
 mkdir -- "$2"
 build=$(CDPATH= cd -- "$2" && pwd)
-cp "$bundle/ForestMirroredMidpoint.lean" "$bundle/check-mirrored-midpoint.rs" "$build/"
+cp "$bundle/ForestMirroredMidpoint.lean" "$bundle/PairedMidpointAlgebra.lean" \
+  "$bundle/check-mirrored-midpoint.rs" "$build/"
 cd "$environment"
 lake env sh -ec '
   export LEAN_PATH="$1:$LEAN_PATH"
-  lean --trust=0 -j1 -DwarningAsError=true --root="$1" \
-    -o "$1/ForestMirroredMidpoint.olean" "$1/ForestMirroredMidpoint.lean"
-  leanchecker -v ForestMirroredMidpoint
+  for module in ForestMirroredMidpoint PairedMidpointAlgebra; do
+    lean --trust=0 -j1 -DwarningAsError=true --root="$1" \
+      -o "$1/$module.olean" "$1/$module.lean"
+    leanchecker -v "$module"
+  done
 ' sh "$build"
 rustc --edition=2024 -D warnings -C overflow-checks=on -O \
   "$build/check-mirrored-midpoint.rs" -o "$build/check-mirrored-midpoint"

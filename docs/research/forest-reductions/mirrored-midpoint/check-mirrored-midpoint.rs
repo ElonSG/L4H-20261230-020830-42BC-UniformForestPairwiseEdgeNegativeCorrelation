@@ -120,8 +120,8 @@ impl Basis {
     }
 }
 
-type Exponents = [u8; 5];
-const CONSTANT: Exponents = [0; 5];
+type Exponents = [u8; 7];
+const CONSTANT: Exponents = [0; 7];
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Poly(BTreeMap<Exponents, i128>);
@@ -156,7 +156,7 @@ impl Poly {
             }
         }
     }
-    fn at(&self, values: [i128; 5]) -> i128 {
+    fn at(&self, values: [i128; 7]) -> i128 {
         self.0
             .iter()
             .map(|(&key, &c)| {
@@ -230,67 +230,198 @@ fn symbolic(basis: &Basis, weights: &[Poly; 9]) -> ([Poly; 256], [Poly; 256], [P
     (masses, square, cube)
 }
 
-fn main() {
-    let basis = Basis::new();
-    let [b, x, d, y, t] = std::array::from_fn(Poly::var);
-    let a = &b + &x;
-    let c = &d + &y;
-    let weights = [a.clone(), b.clone(), c.clone(), d.clone(), b, a, d, c, t];
-    let (p, n2, n3) = symbolic(&basis, &weights);
-    let empty = &p[basis.apart];
-    assert_eq!(empty.0.get(&CONSTANT), Some(&1));
-    let cross = PAIRS.map(|pair| &p[partition_where(&[pair])]);
-    assert_eq!(cross[0], cross[3]);
-    assert_eq!(cross[1], cross[2]);
-    let m = cross[0] + cross[1];
-    let m = m.times(2);
+struct Coordinates {
+    apart: Poly,
+    cross: [Poly; 4],
+    triple_adjusted: [Poly; 4],
+    pairing_total: Poly,
+    pairing_imbalance: Poly,
+    full_adjusted: Poly,
+}
+
+fn coordinates(basis: &Basis, weights: &[Poly; 9]) -> Coordinates {
+    let (p, square, cube) = symbolic(basis, weights);
+    let apart = &p[basis.apart];
+    assert_eq!(apart.0.get(&CONSTANT), Some(&1));
+    let cross = PAIRS.map(|pair| p[partition_where(&[pair])].clone());
     let [p0, pp, pm] =
         [[(0, 1), (2, 3)], [(0, 2), (1, 3)], [(0, 3), (1, 2)]].map(|e| partition_where(&e));
-    // The three pair-matching logarithm coefficients use denominator 2 D^2.
-    let l0 = &(empty * &p[p0]).times(2) - &n2[p0];
-    let lp = &(empty * &p[pp]).times(2) - &n2[pp];
-    let lm = &(empty * &p[pm]).times(2) - &n2[pm];
-    let h = &lp - &lm;
+    // Rank-two logarithm numerators have denominator 2 D^2.
+    let log_rank_two = |key: usize| &(apart * &p[key]).times(2) - &square[key];
+    let l0 = log_rank_two(p0);
+    let lp = log_rank_two(pp);
+    let lm = log_rank_two(pm);
+    let imbalance = &lp - &lm;
     let total = &(&lp + &lm) - &l0.times(2);
-    let g: [Poly; 4] = std::array::from_fn(|i| {
+    let triple_adjusted = std::array::from_fn(|i| {
         let v: Vec<_> = (0..4).filter(|j| *j != i).collect();
         let key = partition_where(&[(v[0], v[1]), (v[0], v[2])]);
-        // G uses denominator 4 D^2, one factor of two larger than h and H.
-        &(&((empty * &p[key]).times(2)) - &n2[key]).times(2) + &(&lp + &lm)
+        // G has denominator 4 D^2.
+        &log_rank_two(key).times(2) + &(&lp + &lm)
     });
-    assert_eq!(g[0], g[1]);
-    assert_eq!(g[2], g[3]);
     let full = *basis.kinds.last().unwrap();
-    let k = &(&(&(&empty.square() * &p[full]).times(6) - &(empty * &n2[full]).times(3))
-        + &n3[full].times(2))
-        + &(empty * &(&(&l0 - &lp) - &lm)).times(3);
-    let md = &m * empty;
-    let vx = &md - &(&g[2] + &g[3]);
-    let vy = &md - &(&g[0] + &g[1]);
-    let q_b = &(&md - &(&(&g[0] + &g[1]) + &(&g[2] + &g[3]))) + &total.times(4);
-    let e = &(&m * &k).times(2) + &h.square().times(3);
-    let combined = empty + &m;
-    let c0 = &(&(&m * &vx) * &vy).times(3)
-        + &(&combined * &(&(&m.square() * &q_b).times(3) - &e.times(4)));
-    let c1 = &(&(&m * &q_b) * &(empty + &m.times(2))).times(3) - &e.times(4);
-    let unit = [1, 0, 1, 0, 1];
-    assert_eq!(empty.at(unit), 34);
-    assert_eq!(m.at(unit), 56);
-    // Positivity of the cleared constant agrees with the separate Lean unit case, 1/85.
-    let scale = 48 * m.at(unit) * empty.at(unit).pow(4);
-    assert_eq!(
-        85 * c0.at(unit) * empty.at(unit),
-        scale * (empty.at(unit) + m.at(unit))
-    );
+    let k = &(&(&(&apart.square() * &p[full]).times(6) - &(apart * &square[full]).times(3))
+        + &cube[full].times(2))
+        + &(apart * &(&(&l0 - &lp) - &lm)).times(3);
+    Coordinates {
+        apart: apart.clone(),
+        cross,
+        triple_adjusted,
+        pairing_total: total,
+        pairing_imbalance: imbalance,
+        full_adjusted: k,
+    }
+}
+
+impl Coordinates {
+    fn common(&self) -> (Poly, Poly, Poly) {
+        let [q0, q1, q2, q3] = &self.cross;
+        let [g0, g1, g2, g3] = &self.triple_adjusted;
+        let mass = &(q0 + q1) + &(q2 + q3);
+        let midpoint =
+            &(&(&mass * &self.apart) - &(&(g0 + g1) + &(g2 + g3))) + &self.pairing_total.times(4);
+        let loss =
+            &(&mass * &self.full_adjusted).times(2) + &self.pairing_imbalance.square().times(3);
+        (mass, midpoint, loss)
+    }
+}
+
+fn check_mirror(local: &Coordinates) {
+    let apart = &local.apart;
+    let [q0, q1, q2, q3] = &local.cross;
+    let [g0, g1, g2, g3] = &local.triple_adjusted;
+    assert_eq!(q0, q3);
+    assert_eq!(q1, q2);
+    assert_eq!(g0, g1);
+    assert_eq!(g2, g3);
+    let (mass, midpoint, loss) = local.common();
+    let md = &mass * apart;
+    let vx = &md - &(g2 + g3);
+    let vy = &md - &(g0 + g1);
+    let constant = &(&(&mass * &vx) * &vy).times(3)
+        + &(&(apart + &mass) * &(&(&mass.square() * &midpoint).times(3) - &loss.times(4)));
+    let linear = &(&(&mass * &midpoint) * &(apart + &mass.times(2))).times(3) - &loss.times(4);
+    let unit = [1, 0, 1, 0, 1, 0, 0];
+    let d = apart.at(unit);
+    let m = mass.at(unit);
+    assert_eq!((d, m), (34, 56));
+    assert_eq!(85 * constant.at(unit) * d, 48 * m * d.pow(4) * (d + m));
     for (polynomial, name) in [
         (&vx, "X"),
         (&vy, "Y"),
-        (&q_b, "B"),
-        (&c0, "constant"),
-        (&c1, "linear"),
+        (&midpoint, "B"),
+        (&constant, "constant"),
+        (&linear, "linear"),
     ] {
         polynomial.check_nonnegative(name);
     }
-    assert_eq!(c0.0.get(&[3, 0, 3, 0, 0]), Some(&1536));
+    assert_eq!(constant.0.get(&[3, 0, 3, 0, 0, 0, 0]), Some(&1536));
     println!("constant coefficient of b^3 d^3: 1536");
+}
+
+fn candidate_offsets() -> Vec<Vec<(usize, i16)>> {
+    let mut offsets = Vec::new();
+    for axis in 0..CONSTANT.len() {
+        for step in 1..=3 {
+            offsets.push(vec![(axis, step)]);
+            for other in axis + 1..CONSTANT.len() {
+                for sign in [-1, 1] {
+                    offsets.push(vec![(axis, step), (other, sign * step)]);
+                }
+            }
+        }
+    }
+    offsets
+}
+
+/// Twice the input is a nonnegative remainder plus scaled squares.
+/// If lo+hi=2*center, M_lo+M_hi-2*M_center factors as a
+/// monomial times the square of a difference of monomials.
+fn square_certificate(name: &str, polynomial: &Poly) -> Poly {
+    let mut remainder = polynomial.times(2);
+    let mut squared_part = Poly::default();
+    let offsets = candidate_offsets();
+    let mut squares = 0usize;
+    for (&center, &negative) in polynomial.0.iter().filter(|&(_, &c)| c < 0) {
+        let mut needed = -negative;
+        for offset in &offsets {
+            if offset
+                .iter()
+                .any(|&(axis, step)| i16::from(center[axis]) < step.abs())
+            {
+                continue;
+            }
+            let mut lo = center;
+            let mut hi = center;
+            for &(axis, step) in offset {
+                lo[axis] = (i16::from(center[axis]) - step).try_into().unwrap();
+                hi[axis] = (i16::from(center[axis]) + step).try_into().unwrap();
+            }
+            let amount = needed
+                .min(*remainder.0.get(&lo).unwrap_or(&0))
+                .min(*remainder.0.get(&hi).unwrap_or(&0));
+            if amount <= 0 {
+                continue;
+            }
+            assert!((0..center.len()).all(
+                |axis| u16::from(lo[axis]) + u16::from(hi[axis]) == 2 * u16::from(center[axis])
+            ));
+            let square = &(&Poly::mono(lo, amount) + &Poly::mono(hi, amount))
+                - &Poly::mono(center, 2 * amount);
+            remainder.add_scaled(&square, -1);
+            squared_part.add_scaled(&square, 1);
+            needed -= amount;
+            squares += 1;
+            if needed == 0 {
+                break;
+            }
+        }
+        assert_eq!(needed, 0, "{name}: unresolved coefficient at {center:?}");
+    }
+    assert_eq!(&remainder + &squared_part, polynomial.times(2));
+    remainder.check_nonnegative(name);
+    println!(
+        "{name}: {squares} scaled binomial squares, input terms {}",
+        polynomial.0.len()
+    );
+    remainder
+}
+
+fn check_paired(local: &Coordinates) {
+    let apart = &local.apart;
+    let [q0, q1, q2, q3] = &local.cross;
+    let [g0, g1, g2, g3] = &local.triple_adjusted;
+    let (mass, midpoint, loss) = local.common();
+    let vx = &(&(&(q0 + q1) * &(q2 + q3)) * apart).times(4) - &(&mass * &(g2 + g3));
+    let vy = &(&(&(q0 + q2) * &(q1 + q3)) * apart).times(4) - &(&mass * &(g0 + g1));
+    let mass_sq_midpoint = &mass.square() * &midpoint;
+    let mass_loss = (&mass * &loss).times(4);
+    let constant = &(&vx * &vy).times(3)
+        + &(&(apart + &mass) * &(&(&mass * &mass_sq_midpoint).times(3) - &mass_loss));
+    let linear = &(&mass_sq_midpoint * &(apart + &mass.times(2))).times(3) - &mass_loss;
+    vx.check_nonnegative("paired X");
+    vy.check_nonnegative("paired Y");
+    square_certificate("paired B", &midpoint);
+    let remainder = square_certificate("paired constant", &constant);
+    square_certificate("paired linear", &linear);
+    let surviving = remainder
+        .0
+        .get(&[4, 0, 4, 0, 0, 0, 0])
+        .copied()
+        .unwrap_or(0);
+    assert!(surviving > 0);
+    println!("paired constant remainder coefficient of b^4 d^4: {surviving}");
+}
+
+fn main() {
+    let basis = Basis::new();
+    let [b, x, d, y, t, e, f] = std::array::from_fn(Poly::var);
+    let a = &b + &x;
+    let c = &d + &y;
+    let mirror = [a.clone(), b.clone(), c.clone(), d.clone(), b, a, d, c, t];
+    check_mirror(&coordinates(&basis, &mirror));
+    let mut paired = mirror;
+    paired[0] = &paired[0] + &e;
+    paired[2] = &paired[2] + &f;
+    check_paired(&coordinates(&basis, &paired));
 }
