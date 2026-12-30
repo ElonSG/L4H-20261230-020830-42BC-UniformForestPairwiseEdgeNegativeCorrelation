@@ -227,6 +227,31 @@ impl Poly {
     fn has_nonnegative_coefficients(&self) -> bool {
         self.0.values().all(|&coefficient| coefficient >= 0)
     }
+
+    // If a mass monomial is positive, every monomial with smaller
+    // support is positive at the same nonnegative parameter vector.
+    fn check_positive_on_mass(&self, mass: &Self) {
+        fn support(powers: &Exponents) -> u16 {
+            powers.iter().enumerate().fold(0, |mask, (i, &power)| {
+                if power > 0 { mask | (1 << i) } else { mask }
+            })
+        }
+        let mut positive_supports = [false; 1 << 9];
+        for (powers, &coefficient) in &self.0 {
+            assert!(coefficient > 0);
+            positive_supports[usize::from(support(powers))] = true;
+        }
+        for (powers, &coefficient) in &mass.0 {
+            assert!(coefficient > 0);
+            let mask = support(powers);
+            let mut subset = mask;
+            while !positive_supports[usize::from(subset)] {
+                assert_ne!(subset, 0, "no strict witness for {powers:?}");
+                subset = (subset - 1) & mask;
+            }
+        }
+        println!("F strictness: all {} cross-mass monomials covered", mass.0.len());
+    }
 }
 impl Add for &Poly {
     type Output = Poly;
@@ -367,6 +392,9 @@ fn orbit(local: &Coordinates, midpoint_square: &Poly) {
         assert_eq!(&remainder + square, *polynomial);
         assert!(remainder.has_nonnegative_coefficients(), "{name}");
         println!("{name}: {} nonnegative remainder coefficients", remainder.0.len());
+        if name == "F" {
+            remainder.check_positive_on_mass(&mass);
+        }
     }
 }
 

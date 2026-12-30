@@ -32,6 +32,11 @@ The two marked edge indicators have nonpositive covariance when any
 number of these orbits are glued at the four terminals, with otherwise
 disjoint interiors. Every orbit may choose all nine parameters independently.
 Both marked edge activities can also be chosen independently.
+For positive marked activities, the covariance is strictly negative
+exactly when a base graph has a positive-weight path between the two
+marked pairs. Equivalently, the graph of positive-weight edges contains
+a simple cycle through both marks. This characterization is for
+assemblies consisting of the specified pieces.
 The universal two-edge conjecture remains open.
 
 ## Equal light spokes and independent heavy spokes
@@ -117,6 +122,35 @@ Any number of independently weighted orbits that pass this test can be glued
 at the four terminals, together with any other pieces that pass the same
 test. This yields a nonpositive covariance for the two marks.
 [Titov's composition argument](https://github.com/DTitovAI/physics-commons-research/blob/270cf454e84a8bad4bf4106a2d8238735bdf8dcd/problem-63-linked-paths/proof.md#2-a-sufficient-test-that-survives-parallel-gluing)
+
+## Strictness and vanishing covariance
+
+In each of the four substitutions below, every monomial of the cross
+mass $m$ has a positive-coefficient monomial of the remainder
+$F-24m(D+8m)S$ whose support is contained in its own. A support
+is the set of variables occurring with positive exponent. The
+replay checks this inclusion on the exact polynomial dictionaries.
+If $m>0$, a monomial of $m$ is positive. All the variables in its
+support are positive, as are those in the support of its witness.
+The witness makes the remainder positive, so $F>0$. Lean verifies
+that this gives a strict local inequality for all allowed $z$ and
+both centers. One strict piece makes the global Rayleigh difference
+strictly positive by Titov's argument.
+
+A positive-weight cross path exists exactly when $m>0$. One direction
+follows from the shortest-path argument above. For the other, a positive
+cross-pair mass comes from a positive-weight forest that connects that
+pair. Take a positive cross path with no interior terminal in a base
+graph, and take its image in the distinct copy reversing both marked
+pairs. These two paths connect complementary endpoints with disjoint
+interiors. Together with the positive marked edges they form a simple
+cycle through both marks.
+
+Conversely, a cycle containing both marks gives two cross paths
+after removing the marks. Each has no interior terminal, so each is
+contained in one copy. If every copy has $m=0$, the positive-weight
+graph has separate components for the two marked pairs. The forest
+measure factors over those components and the covariance is zero.
 
 ## Exact coefficient replay
 

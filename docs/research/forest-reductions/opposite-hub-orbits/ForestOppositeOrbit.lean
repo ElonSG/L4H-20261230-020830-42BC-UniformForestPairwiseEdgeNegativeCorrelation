@@ -62,8 +62,41 @@ theorem eight_copy_local_test (D m X Y B K z s t : ℝ)
   rw [mul_add, ← add_assoc, add_sub_right_comm]
   simpa only [mul_div_assoc] using add_nonneg hmid (mul_nonneg hz0 hs)
 
+/-- At positive cross mass a strictly positive constant term gives a
+strict test at all centers. The variable w measures distance along the ray. -/
+theorem eight_copy_strict_test (D m X Y B K z s t : ℝ)
+    (hD : 0 < D) (hm : 0 < m) (hz : 8*m/D ≤ z)
+    (hvar : 0 ≤ X+Y) (hB : 0 ≤ B)
+    (hF : 0 < 6*(X+Y)^2 + (D+8*m)*(24*m*B-8*K))
+    (hJ : 0 ≤ 3*B*(D+16*m)-8*K) :
+    let V := (X+Y)/D^2
+    let q := 2*m/D
+    let shifted := V*((s-1/2)^2+(t-1/2)^2) + 4*q*(s-1/2)^2*(t-1/2)^2
+    0 < V^2/(1+z) + z*(B/(2*D^2) + shifted) - 4*K/(3*D^3) := by
+  dsimp
+  have hz' : 0 < z := (div_pos (by positivity) hD).trans_le hz
+  have hzp : 0 < 1 + z := by positivity
+  have hw : 0 ≤ D*z-8*m := sub_nonneg.mpr (by
+    rw [mul_comm D z]
+    exact (div_le_iff₀ hD).mp hz)
+  have hmid : 0 < ((X+Y)/D^2)^2/(1+z) + z*B/(2*D^2) - 4*K/(3*D^3) := by
+    apply pos_of_mul_pos_right _ (show 0 ≤ 6*D^4*(1+z) by positivity)
+    calc
+      0 < (6*(X+Y)^2 + (D+8*m)*(24*m*B-8*K)) +
+          (3*B*(D+16*m)-8*K)*(D*z-8*m) + 3*B*(D*z-8*m)^2 :=
+        add_pos_of_pos_of_nonneg (add_pos_of_pos_of_nonneg hF (mul_nonneg hJ hw))
+          (by positivity)
+      _ = _ := by
+        field_simp [hD.ne', hzp.ne']
+        ring
+  have hs : 0 ≤ (X+Y)/D^2*((s-1/2)^2+(t-1/2)^2) +
+      4*(2*m/D)*(s-1/2)^2*(t-1/2)^2 := by positivity
+  rw [mul_add, ← add_assoc, add_sub_right_comm]
+  simpa only [mul_div_assoc] using add_pos_of_pos_of_nonneg hmid (mul_nonneg hz'.le hs)
+
 end UniformForest
 
 #print axioms UniformForest.balanced_orbit_polynomial
 #print axioms UniformForest.eight_copy_midpoint_test
 #print axioms UniformForest.eight_copy_local_test
+#print axioms UniformForest.eight_copy_strict_test
